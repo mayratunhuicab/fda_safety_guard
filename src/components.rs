@@ -21,7 +21,7 @@ pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> i
                 <input
                     type="text"
                     class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors duration-200"
-                    placeholder="Ej. Aspirin, Ibuprofen, Tylenol..."
+                    placeholder="Ej. Aspirina, Ibuprofeno, Paracetamol..."
                     on:input=move |ev| set_input.set(event_target_value(&ev))
                     prop:value=input
                 />
@@ -192,7 +192,13 @@ pub fn RecallsPanel() -> impl IntoView {
                                                     </p>
                                                     <div class="flex justify-between items-center text-xs mt-2 pt-2 border-t border-slate-100">
                                                         <span class="px-2.5 py-1 bg-red-100 text-red-700 rounded-md font-bold uppercase tracking-wider" style="font-size: 0.65rem;">
-                                                            {item.status}
+                                                            {match item.status.as_str() {
+                                                                "Ongoing" => "En Curso".to_string(),
+                                                                "Completed" => "Completado".to_string(),
+                                                                "Terminated" => "Terminado".to_string(),
+                                                                "Pending" => "Pendiente".to_string(),
+                                                                s => s.to_string(),
+                                                            }}
                                                         </span>
                                                         <span class="text-slate-400 font-medium flex items-center">
                                                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
