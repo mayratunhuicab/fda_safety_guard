@@ -34,11 +34,11 @@ pub struct FdaRecallResponse {
 }
 
 pub async fn fetch_adverse_reactions(drug_name: &str) -> Result<Vec<FdaCountResult>, String> {
-    let url = if drug_name.is_empty() {
-        format!("{}/event.json?count=patient.reaction.reactionmeddrapt.exact", BASE_URL)
-    } else {
-        format!("{}/event.json?search=patient.drug.medicinalproduct:\"{}\"&count=patient.reaction.reactionmeddrapt.exact", BASE_URL, drug_name)
-    };
+    if drug_name.is_empty() {
+        return Ok(vec![]);
+    }
+    
+    let url = format!("{}/event.json?search=patient.drug.medicinalproduct:\"{}\"&count=patient.reaction.reactionmeddrapt.exact", BASE_URL, drug_name);
 
     let resp = Request::get(&url)
         .send()
@@ -56,8 +56,12 @@ pub async fn fetch_adverse_reactions(drug_name: &str) -> Result<Vec<FdaCountResu
     Ok(data.results.into_iter().take(10).collect())
 }
 
-pub async fn fetch_recent_recalls() -> Result<Vec<FdaRecallResult>, String> {
-    let url = format!("{}/enforcement.json?search=status:\"Ongoing\"&sort=recall_initiation_date:desc&limit=5", BASE_URL);
+pub async fn fetch_recent_recalls(drug_name: &str) -> Result<Vec<FdaRecallResult>, String> {
+    if drug_name.is_empty() {
+        return Ok(vec![]);
+    }
+
+    let url = format!("{}/enforcement.json?search=status:\"Ongoing\"+AND+product_description:\"{}\"&sort=recall_initiation_date:desc&limit=5", BASE_URL, drug_name);
     
     let resp = Request::get(&url)
         .send()
@@ -65,6 +69,9 @@ pub async fn fetch_recent_recalls() -> Result<Vec<FdaRecallResult>, String> {
         .map_err(|e| e.to_string())?;
     
     if !resp.ok() {
+        if resp.status() == 404 {
+            return Ok(vec![]);
+        }
         return Err(format!("Error de API: {}", resp.status()));
     }
 

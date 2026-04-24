@@ -1,5 +1,5 @@
 use leptos::*;
-use crate::components::{Searchbar, ReactionsMonitor, RecallsPanel, RiskVisualization};
+use crate::components::{Searchbar, ReactionsMonitor, RecallsPanel, RiskVisualization, QuickLinks};
 
 #[component]
 pub fn App() -> impl IntoView {
@@ -24,6 +24,7 @@ pub fn App() -> impl IntoView {
                     <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 transition-all hover:shadow-md">
                         <h2 class="text-xl font-semibold text-slate-800 mb-4">"Buscador de Fármacos"</h2>
                         <Searchbar query=search_query set_query=set_search_query />
+                        <QuickLinks set_query=set_search_query />
                     </section>
                     
                     <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 transition-all hover:shadow-md">
@@ -45,7 +46,7 @@ pub fn App() -> impl IntoView {
                             </svg>
                             "Alertas y Retiros (Recalls)"
                         </h2>
-                        <RecallsPanel />
+                        <RecallsPanel query=search_query />
                     </section>
                 </div>
             </main>
