@@ -1,48 +1,100 @@
 use leptos::*;
-use crate::api::{fetch_adverse_reactions, fetch_recent_recalls};
+use crate::api::{fetch_adverse_reactions, fetch_recent_recalls, fetch_drug_suggestions};
 
 #[component]
 pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> impl IntoView {
     let (input, set_input) = create_signal(String::new());
+    let (show_error, set_show_error) = create_signal(false);
 
     create_effect(move |_| {
         set_input.set(query.get());
+        set_show_error.set(false);
     });
+
+    // Recurso para sugerencias
+    let suggestions = create_resource(
+        move || input.get(),
+        |prefix| async move { fetch_drug_suggestions(&prefix).await }
+    );
 
     let on_submit = move |ev: leptos::ev::SubmitEvent| {
         ev.prevent_default();
-        set_query.set(input.get());
+        let val = input.get();
+        if val.is_empty() { return; }
+        
+        // Simular validación: si hay sugerencias pero ninguna coincide exactamente, podríamos marcar error
+        // Pero lo más fiable es disparar la búsqueda y que el ReactionsMonitor maneje el error 404
+        set_query.set(val);
     };
 
     view! {
-        <form on:submit=on_submit class="flex space-x-4">
-            <div class="relative flex-grow">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
+        <div class="relative">
+            <form on:submit=on_submit class="flex space-x-4">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors duration-200"
+                        placeholder="Escribe el nombre del fármaco..."
+                        on:input=move |ev| {
+                            set_input.set(event_target_value(&ev));
+                            set_show_error.set(false);
+                        }
+                        prop:value=input
+                    />
+                    
+                    // Lista de sugerencias (Autocomplete)
+                    <Suspense fallback=|| ()>
+                        {move || {
+                            let list = suggestions.get().unwrap_or_default();
+                            if !list.is_empty() && input.get() != query.get() {
+                                view! {
+                                    <ul class="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
+                                        {list.into_iter().map(|item| {
+                                            let term = item.clone();
+                                            view! {
+                                                <li 
+                                                    on:click=move |_| {
+                                                        set_query.set(term.clone());
+                                                        set_input.set(term.clone());
+                                                    }
+                                                    class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm text-slate-700 capitalize border-b border-slate-50 last:border-0"
+                                                >
+                                                    {item.to_lowercase()}
+                                                </li>
+                                            }
+                                        }).collect_view()}
+                                    </ul>
+                                }.into_view()
+                            } else {
+                                view! { <div></div> }.into_view()
+                            }
+                        }}
+                    </Suspense>
                 </div>
-                <input
-                    type="text"
-                    class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors duration-200"
-                    placeholder="Ej. Aspirina, Ibuprofeno, Paracetamol..."
-                    on:input=move |ev| set_input.set(event_target_value(&ev))
-                    prop:value=input
-                />
+                <button
+                    type="submit"
+                    class="inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 active:scale-95"
+                >
+                    "Consultar"
+                </button>
+            </form>
+            
+            {move || show_error.get().then(|| view! {
+                <p class="mt-2 text-xs text-red-500 font-medium">"No se encontraron medicamentos con ese nombre."</p>
+            })}
+
+            <div class="mt-3 text-sm text-slate-500">
+                <span class="font-medium">"Filtro activo:"</span> " "
+                {move || {
+                    let q = query.get();
+                    if q.is_empty() { "Ninguno (Ingresa un fármaco)".to_string() } else { q }
+                }}
             </div>
-            <button
-                type="submit"
-                class="inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 active:scale-95"
-            >
-                "Consultar"
-            </button>
-        </form>
-        <div class="mt-3 text-sm text-slate-500">
-            <span class="font-medium">"Filtro activo:"</span> " "
-            {move || {
-                let q = query.get();
-                if q.is_empty() { "Ninguno (Estadísticas globales)".to_string() } else { q }
-            }}
         </div>
     }
 }

@@ -78,3 +78,27 @@ pub async fn fetch_recent_recalls(drug_name: &str) -> Result<Vec<FdaRecallResult
     let data: FdaRecallResponse = resp.json().await.map_err(|e| e.to_string())?;
     Ok(data.results)
 }
+
+pub async fn fetch_drug_suggestions(prefix: &str) -> Vec<String> {
+    if prefix.len() < 2 {
+        return vec![];
+    }
+
+    let url = format!("{}/event.json?search=patient.drug.medicinalproduct:{}&count=patient.drug.medicinalproduct.exact&limit=5", BASE_URL, prefix);
+    
+    let Ok(resp) = Request::get(&url).send().await else {
+        return vec![];
+    };
+
+    if !resp.ok() {
+        return vec![];
+    }
+
+    let Ok(data) = resp.json::<FdaCountResponse>().await else {
+        return vec![];
+    };
+
+    data.results.into_iter()
+        .map(|r| r.term)
+        .collect()
+}
