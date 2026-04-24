@@ -39,7 +39,7 @@ pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> i
                     <input
                         type="text"
                         class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors duration-200"
-                        placeholder="Escribe el nombre del fármaco..."
+                        placeholder="Search for a drug (e.g. Aspirin, Ibuprofen)..."
                         on:input=move |ev| {
                             set_input.set(event_target_value(&ev));
                             set_show_error.set(false);
@@ -99,39 +99,13 @@ pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> i
     }
 }
 
-fn translate_reaction(term: &str) -> String {
-    match term.to_lowercase().as_str() {
-        "nausea" => "Náuseas",
-        "pain" => "Dolor",
-        "headache" => "Dolor de cabeza",
-        "fatigue" => "Fatiga",
-        "dizziness" => "Mareos",
-        "diarrhoea" => "Diarrea",
-        "vomiting" => "Vómitos",
-        "arthralgia" => "Dolor articular",
-        "dyspnoea" => "Dificultad respiratoria",
-        "pruritus" => "Picazón",
-        "rash" => "Erupción cutánea",
-        "pyrexia" => "Fiebre",
-        "malaise" => "Malestar general",
-        "myalgia" => "Dolor muscular",
-        "insomnia" => "Insomnio",
-        "anxiety" => "Ansiedad",
-        "cough" => "Tos",
-        "urticaria" => "Urticaria",
-        "somnolence" => "Somnolencia",
-        "decreased appetite" => "Pérdida de apetito",
-        t => t,
-    }.to_string()
-}
-
 #[component]
 pub fn QuickLinks(set_query: WriteSignal<String>) -> impl IntoView {
-    let drugs = vec!["Aspirina", "Ibuprofeno", "Paracetamol", "Metformina", "Amoxicilina"];
+    let drugs = vec!["Aspirin", "Ibuprofen", "Paracetamol", "Metformin", "Amoxicillin"];
     
     view! {
         <div class="mt-4">
-            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">"Consultas frecuentes:"</p>
+            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">"Consultas frecuentes (Inglés):"</p>
             <div class="flex flex-wrap gap-2">
                 {drugs.into_iter().map(|drug| {
                     view! {
@@ -193,10 +167,9 @@ pub fn ReactionsMonitor(query: ReadSignal<String>) -> impl IntoView {
                                                     </thead>
                                                     <tbody class="bg-white divide-y divide-slate-100">
                                                         {data.into_iter().map(|item| {
-                                                            let translated = translate_reaction(&item.term);
                                                             view! {
                                                                 <tr class="hover:bg-slate-50 transition-colors duration-150">
-                                                                    <td class="px-6 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800 capitalize">{translated}</td>
+                                                                    <td class="px-6 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800 capitalize">{item.term}</td>
                                                                     <td class="px-6 py-3.5 whitespace-nowrap text-sm text-slate-500">
                                                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
                                                                             {item.count}
@@ -251,12 +224,11 @@ pub fn RiskVisualization(query: ReadSignal<String>) -> impl IntoView {
                                     } else {
                                         "bg-primary"
                                     };
-                                    let translated = translate_reaction(&item.term);
                                     
                                     view! {
                                         <div class="group">
                                             <div class="flex justify-between text-sm mb-1.5">
-                                                <span class="font-medium text-slate-700 capitalize">{translated}</span>
+                                                <span class="font-medium text-slate-700 capitalize">{item.term}</span>
                                                 <span class="text-slate-600 font-semibold">{item.count}</span>
                                             </div>
                                             <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner">
