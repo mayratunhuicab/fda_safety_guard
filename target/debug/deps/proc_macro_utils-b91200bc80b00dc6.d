@@ -1,0 +1,10 @@
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\debug\deps\proc_macro_utils-b91200bc80b00dc6.d: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\parser.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\assert.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\__private.rs
+
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\debug\deps\libproc_macro_utils-b91200bc80b00dc6.rlib: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\parser.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\assert.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\__private.rs
+
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\debug\deps\libproc_macro_utils-b91200bc80b00dc6.rmeta: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\parser.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\assert.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\__private.rs
+
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\lib.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\parser.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\assert.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro-utils-0.8.0\src\__private.rs:

@@ -1,0 +1,10 @@
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\wasm32-unknown-unknown\debug\deps\js_sys-9a8a16c5b9898765.d: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\mod.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\queue.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\task\singlethread.rs
+
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\wasm32-unknown-unknown\debug\deps\libjs_sys-9a8a16c5b9898765.rlib: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\mod.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\queue.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\task\singlethread.rs
+
+C:\Users\mayra\Documentos\PROYECTOS\fda_safety_guard\target\wasm32-unknown-unknown\debug\deps\libjs_sys-9a8a16c5b9898765.rmeta: C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\lib.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\mod.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\queue.rs C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\task\singlethread.rs
+
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\lib.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\mod.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\queue.rs:
+C:\Users\mayra\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\js-sys-0.3.95\src\futures\task\singlethread.rs:
