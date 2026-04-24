@@ -1,0 +1,13 @@
+[build]
+target = "index.html"
+dist = "dist"
+
+[watch]
+ignore = [
+    ".git",
+    "target",
+]
+
+[serve]
+port = 8080
+open = false

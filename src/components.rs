@@ -1,0 +1,226 @@
+use leptos::*;
+use crate::api::{fetch_adverse_reactions, fetch_recent_recalls};
+
+#[component]
+pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> impl IntoView {
+    let (input, set_input) = create_signal(String::new());
+
+    let on_submit = move |ev: leptos::ev::SubmitEvent| {
+        ev.prevent_default();
+        set_query.set(input.get());
+    };
+
+    view! {
+        <form on:submit=on_submit class="flex space-x-4">
+            <div class="relative flex-grow">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input
+                    type="text"
+                    class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors duration-200"
+                    placeholder="Ej. Aspirin, Ibuprofen, Tylenol..."
+                    on:input=move |ev| set_input.set(event_target_value(&ev))
+                    prop:value=input
+                />
+            </div>
+            <button
+                type="submit"
+                class="inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 active:scale-95"
+            >
+                "Consultar"
+            </button>
+        </form>
+        <div class="mt-3 text-sm text-slate-500">
+            <span class="font-medium">"Filtro activo:"</span> " "
+            {move || {
+                let q = query.get();
+                if q.is_empty() { "Ninguno (Estadísticas globales)".to_string() } else { q }
+            }}
+        </div>
+    }
+}
+
+#[component]
+pub fn ReactionsMonitor(query: ReadSignal<String>) -> impl IntoView {
+    let reactions_resource = create_resource(
+        move || query.get(),
+        |q| async move { fetch_adverse_reactions(&q).await }
+    );
+
+    view! {
+        <div class="transition-opacity duration-300">
+            <Suspense fallback=|| view! { 
+                <div class="flex justify-center items-center py-12">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <span class="ml-3 text-slate-500">"Analizando datos de la FDA..."</span>
+                </div> 
+            }>
+                {move || match reactions_resource.get() {
+                    None => view! { <div></div> }.into_view(),
+                    Some(Ok(data)) => {
+                        if data.is_empty() {
+                            view! { <div class="text-slate-500 text-center py-8 bg-slate-50 rounded-lg border border-slate-200">"No se encontraron registros de reacciones para esta búsqueda."</div> }.into_view()
+                        } else {
+                            view! {
+                                <div class="overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+                                    <table class="min-w-full divide-y divide-slate-200">
+                                        <thead class="bg-slate-100">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">"Reacción Médica"</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">"Casos Reportados"</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-slate-100">
+                                            {data.into_iter().map(|item| {
+                                                view! {
+                                                    <tr class="hover:bg-slate-50 transition-colors duration-150">
+                                                        <td class="px-6 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800 capitalize">{item.term.to_lowercase()}</td>
+                                                        <td class="px-6 py-3.5 whitespace-nowrap text-sm text-slate-500">
+                                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                                                                {item.count}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }).collect_view()}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }.into_view()
+                        }
+                    },
+                    Some(Err(e)) => view! {
+                        <div class="bg-red-50 text-danger p-4 rounded-md text-sm border border-red-200 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                            {e}
+                        </div>
+                    }.into_view()
+                }}
+            </Suspense>
+        </div>
+    }
+}
+
+#[component]
+pub fn RiskVisualization(query: ReadSignal<String>) -> impl IntoView {
+    let reactions_resource = create_resource(
+        move || query.get(),
+        |q| async move { fetch_adverse_reactions(&q).await }
+    );
+
+    view! {
+        <div class="mt-2">
+            <Suspense fallback=|| view! { <div class="text-slate-400 text-sm animate-pulse">"Generando métricas visuales..."</div> }>
+                {move || match reactions_resource.get() {
+                    Some(Ok(data)) if !data.is_empty() => {
+                        let max_count = data.iter().map(|d| d.count).max().unwrap_or(1) as f64;
+                        
+                        view! {
+                            <div class="space-y-5">
+                                {data.into_iter().take(5).map(|item| {
+                                    let percentage = (item.count as f64 / max_count) * 100.0;
+                                    let color_class = if percentage > 75.0 {
+                                        "bg-danger"
+                                    } else if percentage > 40.0 {
+                                        "bg-warning"
+                                    } else {
+                                        "bg-primary"
+                                    };
+                                    
+                                    view! {
+                                        <div class="group">
+                                            <div class="flex justify-between text-sm mb-1.5">
+                                                <span class="font-medium text-slate-700 capitalize">{item.term.to_lowercase()}</span>
+                                                <span class="text-slate-600 font-semibold">{item.count}</span>
+                                            </div>
+                                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner">
+                                                <div class=format!("{} h-3 rounded-full transition-all duration-1000 ease-out shadow-sm group-hover:brightness-110", color_class) style=format!("width: {}%", percentage)></div>
+                                            </div>
+                                        </div>
+                                    }
+                                }).collect_view()}
+                            </div>
+                        }.into_view()
+                    },
+                    _ => view! { <div class="text-slate-400 text-sm italic bg-slate-50 p-4 rounded-lg border border-slate-100 text-center">"Visualización no disponible sin datos."</div> }.into_view()
+                }}
+            </Suspense>
+        </div>
+    }
+}
+
+#[component]
+pub fn RecallsPanel() -> impl IntoView {
+    let recalls_resource = create_resource(
+        || (),
+        |_| async move { fetch_recent_recalls().await }
+    );
+
+    view! {
+        <div class="h-full">
+            <Suspense fallback=|| view! { 
+                <div class="flex flex-col space-y-4">
+                    <div class="h-24 bg-slate-100 rounded-lg animate-pulse"></div>
+                    <div class="h-24 bg-slate-100 rounded-lg animate-pulse"></div>
+                    <div class="h-24 bg-slate-100 rounded-lg animate-pulse"></div>
+                </div> 
+            }>
+                {move || match recalls_resource.get() {
+                    None => view! { <div></div> }.into_view(),
+                    Some(Ok(data)) => {
+                        if data.is_empty() {
+                            view! { <div class="text-slate-500 text-sm p-4 bg-slate-50 rounded-lg border border-slate-200">"No hay alertas activas recientes."</div> }.into_view()
+                        } else {
+                            view! {
+                                <div class="space-y-4">
+                                    {data.into_iter().map(|item| {
+                                        view! {
+                                            <div class="p-4 rounded-xl bg-white border border-red-100 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md hover:border-red-200 duration-200 relative overflow-hidden group">
+                                                <div class="absolute top-0 left-0 w-1 h-full bg-danger opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                                                <div class="pl-2">
+                                                    <div class="flex justify-between items-start mb-2">
+                                                        <h3 class="text-sm font-bold text-slate-800 line-clamp-2 leading-snug">{item.product_description}</h3>
+                                                    </div>
+                                                    <div class="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wider">
+                                                        {item.recalling_firm}
+                                                    </div>
+                                                    <p class="text-xs text-slate-600 line-clamp-3 mb-3 bg-red-50/50 p-2 rounded border border-red-50">
+                                                        <span class="font-semibold text-danger">"Motivo: "</span> {item.reason_for_recall}
+                                                    </p>
+                                                    <div class="flex justify-between items-center text-xs mt-2 pt-2 border-t border-slate-100">
+                                                        <span class="px-2.5 py-1 bg-red-100 text-red-700 rounded-md font-bold uppercase tracking-wider" style="font-size: 0.65rem;">
+                                                            {item.status}
+                                                        </span>
+                                                        <span class="text-slate-400 font-medium flex items-center">
+                                                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                                            {
+                                                                let date = item.recall_initiation_date;
+                                                                if date.len() == 8 {
+                                                                    format!("{}/{}/{}", &date[0..4], &date[4..6], &date[6..8])
+                                                                } else {
+                                                                    date
+                                                                }
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }).collect_view()}
+                                </div>
+                            }.into_view()
+                        }
+                    },
+                    Some(Err(e)) => view! {
+                        <div class="text-danger text-sm p-4 bg-red-50 rounded-lg border border-red-200">
+                            "No se pudieron cargar las alertas: " {e}
+                        </div>
+                    }.into_view()
+                }}
+            </Suspense>
+        </div>
+    }
+}
