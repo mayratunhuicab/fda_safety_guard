@@ -262,6 +262,7 @@ dependencies = [
  "anyhow",
  "console_error_panic_hook",
  "console_log",
+ "gloo-net",
  "leptos",
  "log",
  "reqwest",

@@ -43,6 +43,32 @@ pub fn Searchbar(query: ReadSignal<String>, set_query: WriteSignal<String>) -> i
     }
 }
 
+fn translate_reaction(term: &str) -> String {
+    match term.to_lowercase().as_str() {
+        "nausea" => "Náuseas",
+        "pain" => "Dolor",
+        "headache" => "Dolor de cabeza",
+        "fatigue" => "Fatiga",
+        "dizziness" => "Mareos",
+        "diarrhoea" => "Diarrea",
+        "vomiting" => "Vómitos",
+        "arthralgia" => "Dolor articular",
+        "dyspnoea" => "Dificultad respiratoria",
+        "pruritus" => "Picazón",
+        "rash" => "Erupción cutánea",
+        "pyrexia" => "Fiebre",
+        "malaise" => "Malestar general",
+        "myalgia" => "Dolor muscular",
+        "insomnia" => "Insomnio",
+        "anxiety" => "Ansiedad",
+        "cough" => "Tos",
+        "urticaria" => "Urticaria",
+        "somnolence" => "Somnolencia",
+        "decreased appetite" => "Pérdida de apetito",
+        t => t,
+    }.to_string()
+}
+
 #[component]
 pub fn ReactionsMonitor(query: ReadSignal<String>) -> impl IntoView {
     let reactions_resource = create_resource(
@@ -55,7 +81,7 @@ pub fn ReactionsMonitor(query: ReadSignal<String>) -> impl IntoView {
             <Suspense fallback=|| view! { 
                 <div class="flex justify-center items-center py-12">
                     <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                    <span class="ml-3 text-slate-500">"Analizando datos de la FDA..."</span>
+                    <span class="ml-3 text-slate-500">"Buscando datos oficiales..."</span>
                 </div> 
             }>
                 {move || match reactions_resource.get() {
@@ -75,9 +101,10 @@ pub fn ReactionsMonitor(query: ReadSignal<String>) -> impl IntoView {
                                         </thead>
                                         <tbody class="bg-white divide-y divide-slate-100">
                                             {data.into_iter().map(|item| {
+                                                let translated = translate_reaction(&item.term);
                                                 view! {
                                                     <tr class="hover:bg-slate-50 transition-colors duration-150">
-                                                        <td class="px-6 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800 capitalize">{item.term.to_lowercase()}</td>
+                                                        <td class="px-6 py-3.5 whitespace-nowrap text-sm font-medium text-slate-800 capitalize">{translated}</td>
                                                         <td class="px-6 py-3.5 whitespace-nowrap text-sm text-slate-500">
                                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
                                                                 {item.count}
@@ -113,7 +140,7 @@ pub fn RiskVisualization(query: ReadSignal<String>) -> impl IntoView {
 
     view! {
         <div class="mt-2">
-            <Suspense fallback=|| view! { <div class="text-slate-400 text-sm animate-pulse">"Generando métricas visuales..."</div> }>
+            <Suspense fallback=|| view! { <div class="text-slate-400 text-sm animate-pulse">"Buscando datos oficiales..."</div> }>
                 {move || match reactions_resource.get() {
                     Some(Ok(data)) if !data.is_empty() => {
                         let max_count = data.iter().map(|d| d.count).max().unwrap_or(1) as f64;
@@ -129,11 +156,12 @@ pub fn RiskVisualization(query: ReadSignal<String>) -> impl IntoView {
                                     } else {
                                         "bg-primary"
                                     };
+                                    let translated = translate_reaction(&item.term);
                                     
                                     view! {
                                         <div class="group">
                                             <div class="flex justify-between text-sm mb-1.5">
-                                                <span class="font-medium text-slate-700 capitalize">{item.term.to_lowercase()}</span>
+                                                <span class="font-medium text-slate-700 capitalize">{translated}</span>
                                                 <span class="text-slate-600 font-semibold">{item.count}</span>
                                             </div>
                                             <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner">

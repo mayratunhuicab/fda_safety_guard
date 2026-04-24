@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use reqwest::Client;
+use gloo_net::http::Request;
 
 const BASE_URL: &str = "https://api.fda.gov/drug";
 
@@ -34,18 +34,20 @@ pub struct FdaRecallResponse {
 }
 
 pub async fn fetch_adverse_reactions(drug_name: &str) -> Result<Vec<FdaCountResult>, String> {
-    let client = Client::new();
     let url = if drug_name.is_empty() {
         format!("{}/event.json?count=patient.reaction.reactionmeddrapt.exact", BASE_URL)
     } else {
         format!("{}/event.json?search=patient.drug.medicinalproduct:\"{}\"&count=patient.reaction.reactionmeddrapt.exact", BASE_URL, drug_name)
     };
 
-    let resp = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    let resp = Request::get(&url)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
     
-    if !resp.status().is_success() {
-        if resp.status().as_u16() == 404 {
-            return Ok(vec![]); // Not found means no data for this drug
+    if !resp.ok() {
+        if resp.status() == 404 {
+            return Ok(vec![]);
         }
         return Err(format!("Error de API: {}", resp.status()));
     }
@@ -55,12 +57,14 @@ pub async fn fetch_adverse_reactions(drug_name: &str) -> Result<Vec<FdaCountResu
 }
 
 pub async fn fetch_recent_recalls() -> Result<Vec<FdaRecallResult>, String> {
-    let client = Client::new();
     let url = format!("{}/enforcement.json?search=status:\"Ongoing\"&sort=recall_initiation_date:desc&limit=5", BASE_URL);
     
-    let resp = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    let resp = Request::get(&url)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
     
-    if !resp.status().is_success() {
+    if !resp.ok() {
         return Err(format!("Error de API: {}", resp.status()));
     }
 
