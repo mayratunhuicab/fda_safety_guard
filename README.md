@@ -1,118 +1,61 @@
-# FDA Safety Guard
+# FDA Safety Guard 🛡️
 
-Buscador de alertas sanitarias que consulta la API pública de openFDA en tiempo real. Permite rastrear reacciones adversas, retiros (recalls) y visualizar riesgos por fármaco a través de una interfaz ligera construida en Rust (Leptos) y estilos con Tailwind CSS.
+**FDA Safety Guard** es una plataforma de monitoreo y análisis de seguridad de medicamentos en tiempo real. Permite a los usuarios consultar reacciones adversas reportadas y alertas de retiradas del mercado (recalls) de forma interactiva y visual.
 
-## Descripción breve
+## 📋 Descripción Breve
+La aplicación actúa como un dashboard inteligente que consume datos oficiales del gobierno para proporcionar transparencia sobre el uso de fármacos, ayudando a identificar riesgos potenciales mediante visualizaciones de datos y paneles informativos.
 
-FDA Safety Guard consulta los endpoints públicos de openFDA para ofrecer: búsqueda de fármacos, monitor de reacciones adversas, visualización de riesgos (indicadores relativos) y panel de alertas/retiradas recientes. Es una aplicación cliente (WASM) orientada a consultas rápidas y visualización de datos oficiales.
+## 🏗️ Arquitectura del Proyecto
+El código está organizado de forma modular para separar la lógica de datos de la interfaz de usuario:
 
-## Arquitectura
+*   **`src/api.rs`**: Capa de servicio. Contiene la lógica de comunicación con la API externa, tipos de datos (structs) y funciones asíncronas de fetch.
+*   **`src/components.rs`**: Biblioteca de componentes UI. Incluye la barra de búsqueda, tablas de reacciones, gráficas de riesgo y paneles de alertas.
+*   **`src/app.rs`**: Estructura principal y maquetación (Layout) de la aplicación.
+*   **`src/main.rs`**: Punto de entrada que inicializa el logger y monta la aplicación en el DOM.
+*   **`index.html`**: Plantilla base que integra Tailwind CSS y el punto de montaje de WebAssembly.
 
-Estructura principal (raíz del repo):
+## 💻 Stack Tecnológico
+*   **Lenguaje:** Rust (Compilado a WebAssembly para alto rendimiento).
+*   **Frontend Framework:** Leptos (Framework reactivo para WASM).
+*   **Estilos:** Tailwind CSS (Diseño responsivo y moderno).
+*   **Herramienta0 de Construcción:** Trunk (Build tool para WASM).
 
-- Cargo.toml / Trunk.toml / target* / target_cli* — configuración y artefactos de compilación.
-- index.html — punto de entrada estático para la app WASM.
-- input.css / tailwind.config.js — configuración de estilos (Tailwind).
-- src/
-  - main.rs — arranque de la aplicación, inicializa logging y monta el componente App.
-  - app.rs — componente raíz (UI general: header, layout, footer) y estado global (query).
-  - api.rs — funciones que consumen la API de openFDA (fetch_adverse_reactions, fetch_recent_recalls, fetch_drug_suggestions). Define modelos de respuesta (serde).
-  - components.rs — componentes UI (Searchbar, QuickLinks, ReactionsMonitor, RiskVisualization, RecallsPanel). Manejan recursos asincrónicos y renderizado condicionado.
+## 🔌 API de Datos
+*   **Nombre:** openFDA (https://www.freepublicapis.com/openfda-api)
+*   **Fuente:** U.S. Food and Drug Administration (FDA).
+*   **Uso:** Se consultan los endpoints de `Drug Events` (eventos adversos) y `Drug Enforcement` (alertas de seguridad).
 
-Nota: los directorios `dist`, `target` y `target_cli` contienen artefactos de compilación/producción.
+## 🔄 Flujo de la Aplicación
+1.  **Entrada:** El usuario ingresa el nombre de un medicamento en la barra de búsqueda (ej: "Aspirin").
+2.  **Consulta:** La app realiza peticiones paralelas a la API de openFDA.
+3.  **Procesamiento:** Los datos JSON se deserializan mediante `Serde` y se filtran para mostrar los registros más relevantes.
+4.  **Visualización:** Se actualizan dinámicamente los componentes de la interfaz (Tablas de frecuencia, barras de riesgo y tarjetas de alerta).
 
-## Lenguajes de programación usados
+## 🚀 Cómo Correr Localmente
 
-- Rust (aplicación cliente WASM con Leptos).
-- Archivos de configuración y estilos (JavaScript: configuración de Tailwind, CSS).
+### Requisitos Previos
+*   Tener instalado [Rust](https://rustup.rs/).
+*   Añadir el target de WebAssembly:
+        - rustup target add wasm32-unknown-unknown
 
-## Tecnologías usadas (front-end / cliente)
+*   Instalar Trunk:
+        - cargo install trunk
 
-- Leptos: framework UI en Rust para renderizado en WASM (CSR - client-side rendering).
-- Trunk: herramienta para compilar y servir la app WASM en desarrollo/producción.
-- Tailwind CSS: sistema de utilidades para estilos (configurado en tailwind.config.js e input.css).
-- gloo-net / reqwest / wasm-bindgen: librerías para llamadas HTTP desde WASM y bindings.
-- Console logging / panic hooks para debugging en navegador.
+### Ejecución
+1.  Clona el repositorio.
+2.  En la carpeta raíz, ejecuta:
+    ```bash
+    trunk serve --open
+    ```
+3.  Abre tu navegador en `http://localhost:8080`.
 
-## API utilizada
-
-- openFDA (API pública de la U.S. Food and Drug Administration)
-  - Base: https://api.fda.gov/drug
-  - Endpoints usados en el código:
-    - /event.json — para reacciones adversas y sugerencias de fármacos
-    - /enforcement.json — para recalls / retiros
-  - Documentación: https://open.fda.gov/apis/
-
-## Flujo de la aplicación (resumen)
-
-1. El usuario escribe o selecciona el nombre de un fármaco en la barra de búsqueda.
-2. Se realizan peticiones a openFDA para: sugerencias (autocomplete), conteo de reacciones adversas y recalls recientes.
-3. Los componentes renderizan los resultados: tabla de reacciones más frecuentes, barras de riesgo relativas y tarjetas con alertas/recalls.
-4. Errores y casos sin datos se manejan mostrando mensajes amigables en la UI.
-
-## Comandos para ejecutar localmente
-
-Requisitos previos: Rust (stable), acceso a internet, y opcionalmente Node.js si se quiere procesar Tailwind localmente.
-
-1. Instalar target WASM y Trunk (si no están instalados):
-
-   ```bash
-   rustup update
-   rustup target add wasm32-unknown-unknown
-   cargo install trunk --locked
-   ```
-
-2. (Opcional) Si quieres compilar y procesar Tailwind con Node.js:
-
-   ```bash
-   # instalar dependencias de tailwind (una sola vez)
-   npm install -D tailwindcss postcss autoprefixer
-   # modo desarrollo (ejemplo):
-   npx tailwindcss -i ./input.css -o ./dist/output.css --watch
-   ```
-
-3. Ejecutar la app en modo desarrollo (sirve la app y recompila on change):
-
-   ```bash
-   trunk serve --open
-   ```
-
-4. Para construir artefacto de producción:
-
-   ```bash
-   trunk build --release
-   ```
-
-El comando `trunk serve` compila el proyecto a WASM y sirve `index.html` en un servidor local (por defecto en http://127.0.0.1:8080).
-
-## Librerías / dependencias principales
-
-Listado resumido desde Cargo.toml (dependencias Rust relevantes):
-
-- leptos
-- serde, serde_json
-- reqwest (configurado sin features por defecto)
-- gloo-net
-- wasm-bindgen
-- console_error_panic_hook
-- console_log, log
-- anyhow
-
-Herramientas de desarrollo
-- trunk (build / serve WASM)
-- tailwindcss (opcional, para procesar estilos si no se usan CDN/estilos precompilados)
-
-## Consideraciones y recomendaciones
-
-- Esta aplicación es un cliente que consulta datos públicos de openFDA. No debe usarse como asesoramiento médico.
-- Si planeas desplegar en producción, considera cachear respuestas y respetar los límites de la API de openFDA.
-- Para debugging en navegador habilita la consola (console_log está configurada en nivel Debug).
-- Si quieres extender las consultas (más filtros, paging o internacionalización), revisa `src/api.rs` y los componentes en `src/components.rs`.
+## 📚 Librerías Principales (Dependencies)
+*   `leptos`: Framework de UI.
+*   `serde` & `serde_json`: Manejo de datos JSON.
+*   `gloo-net` / `reqwest`: Cliente HTTP para WASM.
+*   `console_error_panic_hook`: Para depuración de errores en el navegador.
 
 ---
-
-Si quieres, puedo:
-- Añadir badges (build, license) al README.
-- Incluir instrucciones de despliegue en Netlify / Vercel / GitHub Pages (si prefieres).
-- Crear un archivo LICENSE si lo necesitas.
+> [!NOTE]
+> Esta herramienta es para fines informativos y utiliza datos públicos. No reemplaza el consejo médico profesional.
 
