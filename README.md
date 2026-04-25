@@ -58,4 +58,3 @@ El código está organizado de forma modular para separar la lógica de datos de
 ---
 > [!NOTE]
 > Esta herramienta es para fines informativos y utiliza datos públicos. No reemplaza el consejo médico profesional.
-
